@@ -155,3 +155,13 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# ---- Travel Management additions ----
+.env*.local
+.DS_Store
+coverage/
+.next/
+out/
+.vercel/
+playwright-report/
+test-results/
