@@ -4,7 +4,7 @@ Staff and admin web portal for the Travel Management Platform.
 
 Part of the **Travel Management Platform**, a multi-tenant SaaS that helps travel agencies manage customers, travel packages, bookings, travel documents and payments.
 
-> **Status:** Phase 1 – Planning & Architecture. Application code starts in Phase 2.
+> **Status:** Phase 2 – Development environment setup.
 
 ## Audience
 
@@ -20,11 +20,11 @@ Agency staff (Owner, Admin, Manager, Agent, Accountant) and the platform admin.
 
 ## Platform repositories
 
-| Repository | Description |
-|---|---|
-| [travel-management-api](https://github.com/Adheeshadeshan/travel-management-api) | ASP.NET Core Web API: business logic, auth, data access |
-| [travel-management-web](https://github.com/Adheeshadeshan/travel-management-web) | Next.js staff/admin portal |
-| [travel-management-mobile](https://github.com/Adheeshadeshan/travel-management-mobile) | React Native (Expo) customer app |
+| Repository                                                                             | Description                                             |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [travel-management-api](https://github.com/Adheeshadeshan/travel-management-api)       | ASP.NET Core Web API: business logic, auth, data access |
+| [travel-management-web](https://github.com/Adheeshadeshan/travel-management-web)       | Next.js staff/admin portal                              |
+| [travel-management-mobile](https://github.com/Adheeshadeshan/travel-management-mobile) | React Native (Expo) customer app                        |
 
 ## Architecture and documentation
 
@@ -39,7 +39,52 @@ This app talks to the API only through its REST endpoints, using a TypeScript cl
 
 ## Getting started
 
-Setup instructions will be added when the app is scaffolded (Phase 2).
+### Prerequisites
+
+| Tool    | Version                     |
+| ------- | --------------------------- |
+| Node.js | 24.15+ (LTS)                |
+| pnpm    | 12+ (`npm install -g pnpm`) |
+
+### Setup
+
+```bash
+git clone https://github.com/Adheeshadeshan/travel-management-web.git
+cd travel-management-web
+pnpm install
+cp .env.example .env.local   # then adjust values if needed
+pnpm dev                     # http://localhost:3000
+```
+
+### Environment variables
+
+| Variable       | Required | Description                                                                                                                                   |
+| -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_BASE_URL` | Yes      | Base URL of [travel-management-api](https://github.com/Adheeshadeshan/travel-management-api). Server-side only; never exposed to the browser. |
+
+Variables are validated at startup in [`src/lib/env.ts`](src/lib/env.ts). Real values go in `.env.local`, which is git-ignored.
+
+### Scripts
+
+| Command                                  | Description                                          |
+| ---------------------------------------- | ---------------------------------------------------- |
+| `pnpm dev`                               | Start the development server                         |
+| `pnpm build` / `pnpm start`              | Production build / serve it                          |
+| `pnpm lint`                              | ESLint                                               |
+| `pnpm typecheck`                         | Generate route types and run the TypeScript compiler |
+| `pnpm test`                              | Run unit and component tests (Vitest)                |
+| `pnpm test:watch` / `pnpm test:coverage` | Tests in watch mode / with coverage                  |
+| `pnpm format` / `pnpm format:check`      | Prettier                                             |
+
+### Project structure
+
+```
+src/
+├── app/              Routes (App Router), layouts, pages
+├── components/ui/    shadcn/ui primitives
+├── features/         One folder per business module
+└── lib/              Shared utilities, env validation, API client
+```
 
 ## Project management
 
