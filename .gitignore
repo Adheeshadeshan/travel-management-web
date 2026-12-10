@@ -165,3 +165,18 @@ out/
 .vercel/
 playwright-report/
 test-results/
+
+# ---- Next.js template ----
+/node_modules
+/.pnp
+.pnp.*
+/coverage
+/build
+*.pem
+.pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# env files: never commit real values; the example file documents the variables
+.env*
+!.env.example
