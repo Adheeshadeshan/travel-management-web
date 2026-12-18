@@ -8,16 +8,27 @@ function buildUrl(path: string): string {
   return `${base}${cleanPath}`;
 }
 
+/** Give up on a request after this long, so a hanging API can't stall the page. */
+export const REQUEST_TIMEOUT_MS = 5_000;
+
 async function request(path: string): Promise<Response> {
+  // Outside the try: a missing or invalid API_BASE_URL is a config error, not a network failure.
+  const url = buildUrl(path);
+
   let res: Response;
   try {
-    res = await fetch(buildUrl(path), {
-      cache: "no-store", // check against node_modules/next/dist/docs for Next 16
+    res = await fetch(url, {
+      cache: "no-store", // fresh on every request
       headers: { Accept: "application/json, text/plain" },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (cause) {
-    // Network failure: API stopped, wrong host, ECONNREFUSED
-    throw new ApiError("API is unreachable", path, undefined, { cause });
+    // Network failure (API stopped, wrong host, ECONNREFUSED) or timeout (TimeoutError)
+    const timedOut = cause instanceof DOMException && cause.name === "TimeoutError";
+    const message = timedOut
+      ? `API did not respond within ${REQUEST_TIMEOUT_MS} ms`
+      : "API is unreachable";
+    throw new ApiError(message, path, undefined, { cause });
   }
 
   if (!res.ok) {
