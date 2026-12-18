@@ -1,7 +1,14 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import Home from "./page";
+
+// ApiStatusSection is an async server component that calls the API; jsdom can't render it.
+// Its states are covered by the ApiStatusCard tests.
+vi.mock("@/features/system/components/api-status-section", () => ({
+  ApiStatusSection: () => null,
+  ApiStatusFallback: () => null,
+}));
 
 describe("Home page", () => {
   it("shows the product name as the main heading", () => {
