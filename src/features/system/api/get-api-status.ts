@@ -14,6 +14,7 @@ export async function getApiStatus(): Promise<ApiStatus> {
     if (error instanceof ApiError && error.status !== undefined) {
       return { state: "unhealthy", status: error.status };
     }
-    return { state: "unreachable" };
+    const timedOut = error instanceof ApiError && error.timedOut;
+    return { state: "unreachable", reason: timedOut ? "timeout" : "network" };
   }
 }

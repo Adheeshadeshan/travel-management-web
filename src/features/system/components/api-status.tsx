@@ -20,10 +20,7 @@ export function ApiStatusCard({ status }: ApiStatusCardProps) {
     );
   }
 
-  const detail =
-    status.state === "unhealthy"
-      ? `The API responded with status ${status.status}. A dependency such as the database may be down.`
-      : "The API could not be reached. Check that it is running and that API_BASE_URL is correct.";
+  const detail = errorDetail(status);
 
   return (
     <div
@@ -37,4 +34,15 @@ export function ApiStatusCard({ status }: ApiStatusCardProps) {
       </div>
     </div>
   );
+}
+
+/** The sentence under "API unavailable": what went wrong and what to check. */
+function errorDetail(status: Exclude<ApiStatus, { state: "healthy" }>): string {
+  if (status.state === "unhealthy") {
+    return `The API responded with status ${status.status}. A dependency such as the database may be down.`;
+  }
+  if (status.reason === "timeout") {
+    return "The API is taking too long to respond. The database may be waking up. Try again in a moment.";
+  }
+  return "The API could not be reached. Check that it is running and that API_BASE_URL is correct.";
 }

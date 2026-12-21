@@ -26,12 +26,22 @@ describe("ApiStatusCard", () => {
     expect(screen.queryByText("API healthy")).not.toBeInTheDocument();
   });
 
-  it("shows an error explaining the API could not be reached when it is unreachable", () => {
-    render(<ApiStatusCard status={{ state: "unreachable" }} />);
+  it("shows an error explaining the API could not be reached after a network failure", () => {
+    render(<ApiStatusCard status={{ state: "unreachable", reason: "network" }} />);
 
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("API unavailable");
     expect(alert).toHaveTextContent(/could not be reached/i);
     expect(screen.queryByText("API healthy")).not.toBeInTheDocument();
+  });
+
+  it("shows a 'taking too long' message, not 'could not be reached', after a timeout", () => {
+    render(<ApiStatusCard status={{ state: "unreachable", reason: "timeout" }} />);
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("API unavailable");
+    expect(alert).toHaveTextContent(/taking too long to respond/i);
+    expect(alert).toHaveTextContent(/database may be waking up/i);
+    expect(alert).not.toHaveTextContent(/could not be reached/i);
   });
 });
