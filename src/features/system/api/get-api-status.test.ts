@@ -61,12 +61,23 @@ describe("getApiStatus", () => {
     await expect(getApiStatus()).resolves.toEqual({ state: "unhealthy", status: 503 });
   });
 
-  it("returns unreachable when the API cannot be reached", async () => {
+  it("returns unreachable for a network failure when the API cannot be reached", async () => {
     mockFetch({
       "/health/ready": () => Promise.reject(new TypeError("fetch failed")),
     });
 
-    await expect(getApiStatus()).resolves.toEqual({ state: "unreachable" });
+    await expect(getApiStatus()).resolves.toEqual({ state: "unreachable", reason: "network" });
     expect(console.error).toHaveBeenCalled();
+  });
+
+  it("returns unreachable for a timeout when the readiness check takes too long", async () => {
+    mockFetch({
+      "/health/ready": () =>
+        Promise.reject(
+          new DOMException("The operation was aborted due to timeout", "TimeoutError"),
+        ),
+    });
+
+    await expect(getApiStatus()).resolves.toEqual({ state: "unreachable", reason: "timeout" });
   });
 });
